@@ -10,7 +10,7 @@ module cl.duoc.tecnorescate {
     exports cl.duoc.tecnorescate;
     exports cl.duoc.tecnorescate.model;
     exports cl.duoc.tecnorescate.controller;
-    exports cl.duoc.tecnorescate.dao;
-    exports cl.duoc.tecnorescate.repository;
-    exports cl.duoc.tecnorescate.util;
+    //exports cl.duoc.tecnorescate.dao;
+    //exports cl.duoc.tecnorescate.repository;
+    //exports cl.duoc.tecnorescate.util;
 }
