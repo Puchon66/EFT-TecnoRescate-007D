@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.Tab?>
+<?import javafx.scene.control.TabPane?>
+<?import javafx.scene.control.TextArea?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.RowConstraints?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox xmlns="http://javafx.com/javafx/21"
+      xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="cl.duoc.tecnorescate.controller.FormController"
+      stylesheets="@../css/styles.css"
+      spacing="15.0"
+      prefWidth="520.0"
+      prefHeight="540.0">
+
+    <padding>
+        <Insets top="20.0" right="20.0" bottom="20.0" left="20.0"/>
+    </padding>
+
+    <Label fx:id="lblTituloFormulario" text="Formulario de Registro" styleClass="titulo-principal"/>
+
+    <TabPane fx:id="tabPaneFormulario" tabClosingPolicy="UNAVAILABLE" VBox.vgrow="ALWAYS">
+
+        <!-- PESTAÑA 1: ORDEN DE RECUPERACIÓN -->
+        <Tab fx:id="tabOrden" text="Orden de Recuperación">
+            <VBox spacing="12.0" styleClass="panel-contenedor">
+                <GridPane hgap="12.0" vgap="12.0">
+                    <columnConstraints>
+                        <ColumnConstraints minWidth="140.0" prefWidth="150.0"/>
+                        <ColumnConstraints hgrow="ALWAYS" prefWidth="280.0"/>
+                    </columnConstraints>
+
+                    <Label text="Código (REC-0001):" styleClass="etiqueta-campo" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+                    <TextField fx:id="txtCodigoOrden" promptText="Ej: REC-0001" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+
+                    <Label text="Tipo de Orden:" styleClass="etiqueta-campo" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
+                    <ComboBox fx:id="cmbTipoOrden" maxWidth="Infinity" onAction="#onCambioTipoOrden" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+
+                    <Label text="Solicitante:" styleClass="etiqueta-campo" GridPane.rowIndex="2" GridPane.columnIndex="0"/>
+                    <ComboBox fx:id="cmbSolicitante" maxWidth="Infinity" GridPane.rowIndex="2" GridPane.columnIndex="1"/>
+
+                    <Label text="Cantidad Equipos:" styleClass="etiqueta-campo" GridPane.rowIndex="3" GridPane.columnIndex="0"/>
+                    <TextField fx:id="txtCantidadEquipos" promptText="1 a 100" GridPane.rowIndex="3" GridPane.columnIndex="1"/>
+
+                    <Label text="Estado:" styleClass="etiqueta-campo" GridPane.rowIndex="4" GridPane.columnIndex="0"/>
+                    <ComboBox fx:id="cmbEstado" maxWidth="Infinity" GridPane.rowIndex="4" GridPane.columnIndex="1"/>
+
+                    <Label text="Descripción:" styleClass="etiqueta-campo" GridPane.rowIndex="5" GridPane.columnIndex="0"/>
+                    <TextArea fx:id="txtDescripcion" promptText="Detalle del problema técnico..." prefRowCount="2" wrapText="true" GridPane.rowIndex="5" GridPane.columnIndex="1"/>
+
+                    <!-- Campos específicos para RecuperacionDisco -->
+                    <Label fx:id="lblGigabytes" text="Capacidad (GB):" styleClass="etiqueta-campo" GridPane.rowIndex="6" GridPane.columnIndex="0"/>
+                    <TextField fx:id="txtGigabytes" promptText="1 a 500 GB" GridPane.rowIndex="6" GridPane.columnIndex="1"/>
+
+                    <Label fx:id="lblPrioridad" text="Prioridad:" styleClass="etiqueta-campo" GridPane.rowIndex="7" GridPane.columnIndex="0"/>
+                    <ComboBox fx:id="cmbPrioridad" maxWidth="Infinity" GridPane.rowIndex="7" GridPane.columnIndex="1"/>
+
+                    <!-- Campos específicos para RecuperacionMemoria -->
+                    <Label fx:id="lblMedio" text="Tipo de Medio:" styleClass="etiqueta-campo" GridPane.rowIndex="8" GridPane.columnIndex="0"/>
+                    <ComboBox fx:id="cmbMedio" maxWidth="Infinity" GridPane.rowIndex="8" GridPane.columnIndex="1"/>
+
+                    <Label fx:id="lblEntrega" text="Tipo de Entrega:" styleClass="etiqueta-campo" GridPane.rowIndex="9" GridPane.columnIndex="0"/>
+                    <ComboBox fx:id="cmbEntrega" maxWidth="Infinity" GridPane.rowIndex="9" GridPane.columnIndex="1"/>
+                    <rowConstraints>
+                        <RowConstraints/>
+                        <RowConstraints/>
+                        <RowConstraints/>
+                        <RowConstraints/>
+                        <RowConstraints/>
+                        <RowConstraints/>
+                        <RowConstraints/>
+                        <RowConstraints/>
+                        <RowConstraints/>
+                        <RowConstraints/>
+                    </rowConstraints>
+                </GridPane>
+
+                <HBox alignment="CENTER_RIGHT" spacing="10.0">
+                    <Button fx:id="btnCancelarOrden" text="Cancelar" onAction="#onCancelar" styleClass="boton-secundario"/>
+                    <Button fx:id="btnGuardarOrden" text="Guardar Orden" onAction="#onGuardarOrden" styleClass="boton-primario"/>
+                </HBox>
+            </VBox>
+        </Tab>
+
+        <!-- PESTAÑA 2: SOLICITANTE -->
+        <Tab fx:id="tabSolicitante" text="Nuevo Solicitante">
+            <VBox spacing="15.0" styleClass="panel-contenedor">
+                <GridPane hgap="12.0" vgap="14.0">
+                    <columnConstraints>
+                        <ColumnConstraints minWidth="140.0" prefWidth="150.0"/>
+                        <ColumnConstraints hgrow="ALWAYS" prefWidth="280.0"/>
+                    </columnConstraints>
+
+                    <Label text="Código (ENT-0001):" styleClass="etiqueta-campo" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+                    <TextField fx:id="txtCodigoSolicitante" promptText="Ej: ENT-0001" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+
+                    <Label text="Nombre Completo:" styleClass="etiqueta-campo" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
+                    <TextField fx:id="txtNombreSolicitante" promptText="Nombre o empresa" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+
+                    <Label text="Correo Electrónico:" styleClass="etiqueta-campo" GridPane.rowIndex="2" GridPane.columnIndex="0"/>
+                    <TextField fx:id="txtCorreoSolicitante" promptText="correo@ejemplo.cl" GridPane.rowIndex="2" GridPane.columnIndex="1"/>
+                    <rowConstraints>
+                        <RowConstraints/>
+                        <RowConstraints/>
+                        <RowConstraints/>
+                    </rowConstraints>
+                </GridPane>
+
+                <HBox alignment="CENTER_RIGHT" spacing="10.0">
+                    <Button fx:id="btnCancelarSolicitante" text="Cancelar" onAction="#onCancelar" styleClass="boton-secundario"/>
+                    <Button fx:id="btnGuardarSolicitante" text="Guardar Solicitante" onAction="#onGuardarSolicitante" styleClass="boton-primario"/>
+                </HBox>
+            </VBox>
+        </Tab>
+
+    </TabPane>
+
+</VBox>

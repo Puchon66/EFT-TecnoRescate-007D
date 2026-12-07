@@ -51,7 +51,6 @@
     -fx-opacity: 0.85;
 }
 
-/* Botones de Acción */
 .boton-primario {
     -fx-background-color: #2563eb;
     -fx-text-fill: #ffffff;
