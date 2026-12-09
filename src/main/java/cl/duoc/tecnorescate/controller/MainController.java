@@ -1,6 +1,7 @@
 package cl.duoc.tecnorescate.controller;
 
 import cl.duoc.tecnorescate.model.*;
+import cl.duoc.tecnorescate.repository.TecnoRescateRepository;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -14,6 +15,7 @@ import javafx.stage.Modality;
 import javafx.stage.Stage;
 
 import java.io.IOException;
+import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -31,29 +33,31 @@ public class MainController {
     @FXML private TableColumn<OrdenRecuperacion, String> colDetalle;
     @FXML private Label lblTotalRegistros;
 
-    // Listas en memoria (tu compañero reemplazará la carga/guardado aquí con el Repository MySQL)
+    private final TecnoRescateRepository repository = new TecnoRescateRepository();
     private final List<Solicitante> listaSolicitantes = new ArrayList<>();
     private final ObservableList<OrdenRecuperacion> listaOrdenes = FXCollections.observableArrayList();
     private FilteredList<OrdenRecuperacion> ordenesFiltradas;
 
     @FXML
     public void initialize() {
-        cargarDatosIniciales();
         configurarColumnas();
         configurarEstiloFilasI2();
         configurarFiltrosTiempoReal();
-        actualizarContador();
+        cargarDatosDesdeDB();
     }
 
-    private void cargarDatosIniciales() {
-        Solicitante s1 = new Solicitante("ENT-0001", "Camila Rojas", "camila.rojas@empresa.cl");
-        Solicitante s2 = new Solicitante("ENT-0002", "Estudio Contable Sur", "contacto@contablesur.cl");
-        listaSolicitantes.add(s1);
-        listaSolicitantes.add(s2);
+    private void cargarDatosDesdeDB() {
+        try {
+            listaSolicitantes.clear();
+            listaSolicitantes.addAll(repository.obtenerSolicitantes());
 
-        listaOrdenes.add(new RecuperacionDisco("REC-0001", "Disco duro con sectores dañados", 2, "En proceso", s1, 250, "urgente"));
-        listaOrdenes.add(new RecuperacionMemoria("REC-0002", "Tarjeta SD cámara respaldo", 1, "Pendiente", s2, "SD", "copia física"));
-        listaOrdenes.add(new RecuperacionDisco("REC-0003", "Respaldo servidor contabilidad", 1, "Finalizada", s1, 500, "normal"));
+            listaOrdenes.clear();
+            listaOrdenes.addAll(repository.obtenerOrdenes());
+            actualizarContador();
+        } catch (SQLException e) {
+            mostrarAlerta(Alert.AlertType.ERROR, "Error de Base de Datos",
+                    "No se pudieron cargar los datos desde MySQL: " + e.getMessage());
+        }
     }
 
     private void configurarColumnas() {
@@ -77,7 +81,6 @@ public class MainController {
         );
     }
 
-    // Variante I2: Estilo visual distinto por estado en cada fila
     private void configurarEstiloFilasI2() {
         tablaOrdenes.setRowFactory(tv -> new TableRow<>() {
             @Override
@@ -134,13 +137,15 @@ public class MainController {
     @FXML
     private void onNuevoSolicitante() {
         abrirFormulario(controller -> controller.configurarModoSolicitante(nuevoSol -> {
-            boolean existe = listaSolicitantes.stream().anyMatch(s -> s.getCodigo().equals(nuevoSol.getCodigo()));
-            if (existe) {
-                mostrarAlerta(Alert.AlertType.ERROR, "Duplicado", "Ya existe un solicitante con código " + nuevoSol.getCodigo());
-                return;
+            try {
+                repository.registrarSolicitante(nuevoSol);
+                listaSolicitantes.add(nuevoSol);
+                mostrarAlerta(Alert.AlertType.INFORMATION, "Éxito", "Solicitante registrado correctamente en MySQL.");
+            } catch (IllegalArgumentException e) {
+                mostrarAlerta(Alert.AlertType.ERROR, "Duplicado", e.getMessage());
+            } catch (SQLException e) {
+                mostrarAlerta(Alert.AlertType.ERROR, "Error de Base de Datos", "No se pudo guardar el solicitante: " + e.getMessage());
             }
-            listaSolicitantes.add(nuevoSol);
-            mostrarAlerta(Alert.AlertType.INFORMATION, "Éxito", "Solicitante registrado correctamente.");
         }));
     }
 
@@ -151,20 +156,16 @@ public class MainController {
             return;
         }
         abrirFormulario(controller -> controller.configurarModoOrden(listaSolicitantes, null, nuevaOrden -> {
-            boolean existe = listaOrdenes.stream().anyMatch(o -> o.getCodigo().equals(nuevaOrden.getCodigo()));
-            if (existe) {
-                mostrarAlerta(Alert.AlertType.ERROR, "Duplicado", "Ya existe una orden con código " + nuevaOrden.getCodigo());
-                return;
+            try {
+                repository.registrarOrden(nuevaOrden);
+                listaOrdenes.add(nuevaOrden);
+                actualizarContador();
+                mostrarAlerta(Alert.AlertType.INFORMATION, "Éxito", "Orden registrada correctamente en MySQL.");
+            } catch (IllegalArgumentException | IllegalStateException e) {
+                mostrarAlerta(Alert.AlertType.ERROR, "Validación", e.getMessage());
+            } catch (SQLException e) {
+                mostrarAlerta(Alert.AlertType.ERROR, "Error de Base de Datos", "No se pudo guardar la orden: " + e.getMessage());
             }
-            long cantidadPorSol = listaOrdenes.stream()
-                    .filter(o -> o.getSolicitante().getCodigo().equals(nuevaOrden.getSolicitante().getCodigo()))
-                    .count();
-            if (cantidadPorSol >= 5) {
-                mostrarAlerta(Alert.AlertType.ERROR, "Límite alcanzado", "El solicitante ya tiene el máximo de 5 órdenes.");
-                return;
-            }
-            listaOrdenes.add(nuevaOrden);
-            actualizarContador();
         }));
     }
 
@@ -176,10 +177,16 @@ public class MainController {
             return;
         }
         abrirFormulario(controller -> controller.configurarModoOrden(listaSolicitantes, seleccionada, ordenEditada -> {
-            int idx = listaOrdenes.indexOf(seleccionada);
-            if (idx >= 0) {
-                listaOrdenes.set(idx, ordenEditada);
-                tablaOrdenes.refresh();
+            try {
+                repository.actualizarOrden(ordenEditada);
+                int idx = listaOrdenes.indexOf(seleccionada);
+                if (idx >= 0) {
+                    listaOrdenes.set(idx, ordenEditada);
+                    tablaOrdenes.refresh();
+                }
+                mostrarAlerta(Alert.AlertType.INFORMATION, "Éxito", "Orden actualizada correctamente en MySQL.");
+            } catch (SQLException e) {
+                mostrarAlerta(Alert.AlertType.ERROR, "Error de Base de Datos", "No se pudo actualizar la orden: " + e.getMessage());
             }
         }));
     }
@@ -194,12 +201,17 @@ public class MainController {
         Alert confirm = new Alert(Alert.AlertType.CONFIRMATION);
         confirm.setTitle("Confirmar eliminación");
         confirm.setHeaderText("¿Eliminar orden " + seleccionada.getCodigo() + "?");
-        confirm.setContentText("Esta acción no se puede deshacer.");
+        confirm.setContentText("Esta acción eliminará el registro de MySQL y no se puede deshacer.");
 
         Optional<ButtonType> res = confirm.showAndWait();
         if (res.isPresent() && res.get() == ButtonType.OK) {
-            listaOrdenes.remove(seleccionada);
-            actualizarContador();
+            try {
+                repository.eliminarOrden(seleccionada.getCodigo());
+                listaOrdenes.remove(seleccionada);
+                actualizarContador();
+            } catch (SQLException e) {
+                mostrarAlerta(Alert.AlertType.ERROR, "Error de Base de Datos", "No se pudo eliminar la orden: " + e.getMessage());
+            }
         }
     }
 
