@@ -1,5 +1,7 @@
 package cl.duoc.tecnorescate.repository;
 
+import cl.duoc.tecnorescate.dao.IOrdenRecuperacionDAO;
+import cl.duoc.tecnorescate.dao.ISolicitanteDAO;
 import cl.duoc.tecnorescate.dao.OrdenRecuperacionDAO;
 import cl.duoc.tecnorescate.dao.SolicitanteDAO;
 import cl.duoc.tecnorescate.model.OrdenRecuperacion;
@@ -9,8 +11,8 @@ import java.sql.SQLException;
 import java.util.List;
 
 public class TecnoRescateRepository {
-    private final SolicitanteDAO solicitanteDAO;
-    private final OrdenRecuperacionDAO ordenDAO;
+    private final ISolicitanteDAO solicitanteDAO;
+    private final IOrdenRecuperacionDAO ordenDAO;
 
     public TecnoRescateRepository() {
         this.solicitanteDAO = new SolicitanteDAO();

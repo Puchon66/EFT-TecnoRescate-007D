@@ -7,7 +7,7 @@ import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
 
-public class OrdenRecuperacionDAO {
+public class OrdenRecuperacionDAO implements IOrdenRecuperacionDAO  {
 
     public void insertar(OrdenRecuperacion orden) throws SQLException {
         String sql = """
